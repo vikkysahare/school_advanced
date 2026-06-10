@@ -1,0 +1,509 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Student Management System{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-graph-up-arrow"></i> Comprehensive Reports & Analytics</h2>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people-fill" style="font-size: 2.5rem; color: #3498db;"></i>
+                <h3 class="mt-3">{{ total_students }}</h3>
+                <p class="text-muted">Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-percent" style="font-size: 2.5rem; color: #27ae60;"></i>
+                <h3 class="mt-3">{{ attendance_percentage }}%</h3>
+                <p class="text-muted">Attendance Rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-star-fill" style="font-size: 2.5rem; color: #f39c12;"></i>
+                <h3 class="mt-3">{{ avg_marks }}</h3>
+                <p class="text-muted">Average Marks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-wallet2" style="font-size: 2.5rem; color: #e74c3c;"></i>
+                <h3 class="mt-3">₹ {{ total_collected }}</h3>
+                <p class="text-muted">Fees Collected</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student List Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-people-fill"></i> Student List Report (Total: {{ student_list|length }})
+    </div>
+    <div class="card-body table-responsive">
+        {% if student_list %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-hash"></i> S.No</th>
+                    <th><i class="bi bi-person"></i> Student Name</th>
+                    <th><i class="bi bi-book"></i> Course</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in student_list %}
+                <tr>
+                    <td><strong>{{ loop.index }}</strong></td>
+                    <td>{{ student.Student_Name }}</td>
+                    <td><span class="badge bg-info">{{ student.Course }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">No students found.</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Attendance Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-calendar-check"></i> Attendance Report
+    </div>
+    <div class="card-body table-responsive">
+        {% if attendance_report %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-person"></i> Student Name</th>
+                    <th><i class="bi bi-calendar"></i> Total Days</th>
+                    <th><i class="bi bi-check-circle"></i> Present Days</th>
+                    <th><i class="bi bi-percent"></i> Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance_report %}
+                <tr>
+                    <td>{{ record.Student_Name }}</td>
+                    <td>{{ record.TotalDays if record.TotalDays else 0 }}</td>
+                    <td>{{ record.PresentDays if record.PresentDays else 0 }}</td>
+                    <td>
+                        {% if record.TotalDays and record.TotalDays > 0 %}
+                            {% set percentage = ((record.PresentDays or 0) / record.TotalDays * 100) | int %}
+                            <span class="badge {% if percentage >= 75 %}bg-success{% elif percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ percentage }}%
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">No attendance records found.</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Academic Performance Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-file-earmark-text-fill"></i> Academic Performance Report
+    </div>
+    <div class="card-body table-responsive">
+        {% if academic_report %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-person"></i> Student Name</th>
+                    <th><i class="bi bi-star-fill"></i> Average Score</th>
+                    <th><i class="bi bi-graph-up"></i> Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in academic_report %}
+                <tr>
+                    <td>{{ record.Student_Name }}</td>
+                    <td><strong>{{ (record.AvgScore | round(2)) if record.AvgScore else 'N/A' }}</strong></td>
+                    <td>
+                        {% if record.AvgScore %}
+                            {% if record.AvgScore >= 80 %}
+                                <span class="badge bg-success">A+</span>
+                            {% elif record.AvgScore >= 70 %}
+                                <span class="badge bg-success">A</span>
+                            {% elif record.AvgScore >= 60 %}
+                                <span class="badge bg-info">B</span>
+                            {% elif record.AvgScore >= 50 %}
+                                <span class="badge bg-warning">C</span>
+                            {% else %}
+                                <span class="badge bg-danger">F</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">No academic records found.</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Financial Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-wallet2"></i> Financial Report
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="alert alert-success">
+                    <strong><i class="bi bi-check-circle"></i> Total Collected</strong><br>
+                    ₹ {{ total_collected }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="alert alert-warning">
+                    <strong><i class="bi bi-exclamation-circle"></i> Total Pending</strong><br>
+                    ₹ {{ total_pending }}
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if financial_report %}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-person"></i> Student Name</th>
+                        <th><i class="bi bi-currency-dollar"></i> Total Amount</th>
+                        <th><i class="bi bi-circle-fill"></i> Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in financial_report %}
+                    <tr>
+                        <td>{{ record.Student_Name }}</td>
+                        <td><strong>₹ {{ record.TotalAmount if record.TotalAmount else 0 }}</strong></td>
+                        <td>
+                            {% if record.Payment_Status == 'Paid' %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Paid</span>
+                            {% elif record.Payment_Status == 'Pending' %}
+                                <span class="badge bg-danger"><i class="bi bi-exclamation-circle"></i> Pending</span>
+                            {% else %}
+                                <span class="badge bg-warning"><i class="bi bi-dash-circle"></i> Partial</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="alert alert-info">No financial records found.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+    
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 20px; }
+        .nav { background-color: #343a40; padding: 15px; border-radius: 5px; text-align: center; margin-bottom: 20px; }
+        .nav a { color: white; text-decoration: none; margin: 0 15px; font-weight: bold; }
+        
+        /* Filter Control Panel Box Dashboard Styling */
+        .filter-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); margin-bottom: 25px; border-left: 5px solid #007bff; }
+        .filter-group { margin-bottom: 15px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .filter-label { font-weight: bold; color: #495057; min-width: 150px; }
+        select { padding: 8px 15px; border-radius: 4px; border: 1px solid #ced4da; font-size: 14px; min-width: 250px; cursor: pointer; }
+        .checkbox-label { font-weight: normal; cursor: pointer; display: flex; align-items: center; gap: 5px; background: #e9ecef; padding: 6px 12px; border-radius: 20px; font-size: 13px; transition: 0.2s; }
+        .checkbox-label:hover { background: #dee2e6; }
+        input[type="checkbox"] { cursor: pointer; transform: scale(1.1); }
+        
+        .stats-container { display: flex; justify-content: space-between; margin-bottom: 30px; gap: 15px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); flex: 1; text-align: center; }
+        .card h3 { margin: 0; color: #6c757d; font-size: 16px; }
+        .card p { margin: 10px 0 0 0; font-size: 24px; font-weight: bold; color: #212529; }
+        
+        .report-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 25px; position: relative; display: block; }
+        h2 { color: #007bff; border-bottom: 2px solid #dee2e6; padding-bottom: 8px; margin-right: 250px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #dee2e6; padding: 10px; text-align: left; }
+        th { background-color: #f8f9fa; color: #495057; }
+        
+        .btn-group { position: absolute; right: 20px; top: 20px; }
+        .btn { padding: 6px 14px; font-size: 13px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; margin-left: 5px; color: white; transition: 0.2s; }
+        .btn-excel { background-color: #217346; }
+        .btn-pdf { background-color: #d9383a; }
+        .btn:hover { opacity: 0.85; transform: scale(1.02); }
+        .no-data-msg { color: #dc3545; font-style: italic; font-weight: bold; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/dashboard">Home</a>
+        <a href="/student">Student Module</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/marks">Marks Entry</a>
+        <a href="/fees">Fees</a>
+        <a href="/reports" style="color: #ffc107;">Reports Module</a>
+        <a href="/">Logout</a>
+    </div>
+    
+    <h1>📊 Analytical Interactive Reports Center</h1>
+    
+    <div class="filter-panel">
+        <h3 style="margin-top: 0; color: #007bff;">🎛️ Report View Filter Controls</h3>
+        
+        <div class="filter-group">
+            <div class="filter-label">🎯 Filter by Student:</div>
+            <select id="studentDropdown" onchange="applyFilters()">
+                <option value="ALL">-- Show All Students Data --</option>
+                {% for s in student_list %}
+                <option value="{{ s.Student_Name }}">{{ s.Student_Name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <div class="filter-label">📋 Modules Visibility:</div>
+            
+            <label class="checkbox-label">
+                <input type="checkbox" id="checkAll" checked onchange="toggleSelectAll(this)"> <b>[ Select All Modules ]</b>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" class="module-check" value="sectionStudent" checked onchange="handleModuleCheck()"> Student Profile
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" class="module-check" value="sectionAttendance" checked onchange="handleModuleCheck()"> Attendance Logs
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" class="module-check" value="sectionAcademic" checked onchange="handleModuleCheck()"> Academic Scores
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" class="module-check" value="sectionFinancial" checked onchange="handleModuleCheck()"> Financial Accounts
+            </label>
+        </div>
+    </div>
+    
+    <div class="stats-container">
+        <div class="card" style="border-top: 4px solid #007bff;">
+            <h3>Total Enrolled</h3>
+            <p>{{ total_students }} Students</p>
+        </div>
+        <div class="card" style="border-top: 4px solid #17a2b8;">
+            <h3>Avg Attendance Rate</h3>
+            <p>{{ attendance_percentage }}%</p>
+        </div>
+        <div class="card" style="border-top: 4px solid #6f42c1;">
+            <h3>Class Average Marks</h3>
+            <p>{{ avg_marks }} / 100</p>
+        </div>
+        <div class="card" style="border-top: 4px solid #28a745;">
+            <h3>Total Revenue Collected</h3>
+            <p>₹{{ total_collected }}</p>
+        </div>
+    </div>
+
+    <div class="report-section" id="sectionStudent">
+        <h2>1. Student Registration Summary</h2>
+        <div class="btn-group">
+            <button class="btn btn-excel" onclick="exportToExcel('studentTable', 'Student_Registration_Report')"> Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="exportToPDF('studentTable', 'Student Registration Report')"> PDF (.pdf)</button>
+        </div>
+        <table id="studentTable">
+            <thead>
+                <tr><th>Student Name</th><th>Department/Course</th></tr>
+            </thead>
+            <tbody>
+                {% for s in student_list %}
+                <tr data-student="{{ s.Student_Name }}"><td>{{ s.Student_Name }}</td><td>{{ s.Course }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="no-data-msg" id="studentTable_msg">No matching student profile found.</div>
+    </div>
+
+    <div class="report-section" id="sectionAttendance">
+        <h2>2. Attendance Performance Report</h2>
+        <div class="btn-group">
+            <button class="btn btn-excel" onclick="exportToExcel('attendanceTable', 'Attendance_Performance_Report')"> Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="exportToPDF('attendanceTable', 'Attendance Performance Report')"> PDF (.pdf)</button>
+        </div>
+        <table id="attendanceTable">
+            <thead>
+                <tr><th>Student Name</th><th>Total Working Days</th><th>Days Present</th><th>Attendance %</th></tr>
+            </thead>
+            <tbody>
+                {% for a in attendance_report %}
+                <tr data-student="{{ a.Student_Name }}">
+                    <td>{{ a.Student_Name }}</td>
+                    <td>{{ a.TotalDays }}</td>
+                    <td>{{ a.PresentDays }}</td>
+                    <td>
+                        {% if a.TotalDays > 0 %}
+                            {{ ((a.PresentDays / a.TotalDays) * 100) | round(2) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="no-data-msg" id="attendanceTable_msg">No matching attendance log found.</div>
+    </div>
+
+    <div class="report-section" id="sectionAcademic">
+        <h2>3. Academic Performance Report</h2>
+        <div class="btn-group">
+            <button class="btn btn-excel" onclick="exportToExcel('academicTable', 'Academic_Performance_Report')"> Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="exportToPDF('academicTable', 'Academic Performance Report')"> PDF (.pdf)</button>
+        </div>
+        <table id="academicTable">
+            <thead>
+                <tr><th>Student Name</th><th>Average Marks Obtained</th></tr>
+            </thead>
+            <tbody>
+                {% for m in academic_report %}
+                <tr data-student="{{ m.Student_Name }}"><td>{{ m.Student_Name }}</td><td>{{ m.AvgScore | round(2) }} / 100</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="no-data-msg" id="academicTable_msg">No matching academic records found.</div>
+    </div>
+
+    <div class="report-section" id="sectionFinancial">
+        <h2>4. Financial Accounts & Dues Report</h2>
+        <div class="btn-group">
+            <button class="btn btn-excel" onclick="exportToExcel('financialTable', 'Financial_Accounts_Report')"> Excel (.xlsx)</button>
+            <button class="btn btn-pdf" onclick="exportToPDF('financialTable', 'Financial Accounts Report')"> PDF (.pdf)</button>
+        </div>
+        <table id="financialTable">
+            <thead>
+                <tr><th>Student Name</th><th>Billed Amount</th><th>Current Status</th></tr>
+            </thead>
+            <tbody>
+                {% for f in financial_report %}
+                <tr data-student="{{ f.Student_Name }}">
+                    <td>{{ f.Student_Name }}</td>
+                    <td>₹{{ f.TotalAmount }}</td>
+                    <td>{{ f.Payment_Status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="no-data-msg" id="financialTable_msg">No matching billing invoices found.</div>
+    </div>
+
+    <script>
+        // --- LIVE FILTER CONTROLLERS ENGINE ---
+        
+        // A. Toggle Select All functionality (Checkboxes Controller)
+        function toggleSelectAll(source) {
+            checkboxes = document.getElementsByClassName('module-check');
+            for(var i=0, n=checkboxes.length; i<n; i++) {
+                checkboxes[i].checked = source.checked;
+                document.getElementById(checkboxes[i].value).style.display = source.checked ? "block" : "none";
+            }
+        }
+
+        // B. Individual module checkbox handling
+        function handleModuleCheck() {
+            var allCheck = document.getElementById('checkAll');
+            var checkboxes = document.querySelectorAll('.module-check');
+            var allChecked = true;
+            
+            checkboxes.forEach(function(cb) {
+                if(!cb.checked) {
+                    allChecked = false;
+                }
+                // Show/hide entire report section card dynamically 
+                document.getElementById(cb.value).style.display = cb.checked ? "block" : "none";
+            });
+            
+            allCheck.checked = allChecked;
+        }
+
+        // C. Parameter Dropdown Student Filter Parser Engine
+        function applyFilters() {
+            var selectedStudent = document.getElementById("studentDropdown").value;
+            var tables = ['studentTable', 'attendanceTable', 'academicTable', 'financialTable'];
+            
+            tables.forEach(function(tableID) {
+                var table = document.getElementById(tableID);
+                var tr = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+                var visibleCount = 0;
+                
+                for (var i = 0; i < tr.length; i++) {
+                    var studentAttr = tr[i].getAttribute("data-student");
+                    
+                    if (selectedStudent === "ALL" || studentAttr === selectedStudent) {
+                        tr[i].style.display = "";
+                        visibleCount++;
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+                
+                // Show clean alert notification banner inside section card if rows length data matches zero
+                var msgDiv = document.getElementById(tableID + "_msg");
+                if (visibleCount === 0 && tr.length > 0) {
+                    msgDiv.style.display = "block";
+                    table.style.display = "none";
+                } else {
+                    msgDiv.style.display = "none";
+                    table.style.display = "";
+                }
+            });
+        }
+
+        // --- EXPORT ENGINES ---
+        function exportToExcel(tableID, filename) {
+            var table = document.getElementById(tableID);
+            var wb = XLSX.utils.table_to_book(table, { sheet: "Filtered Analytics" });
+            XLSX.writeFile(wb, filename + ".xlsx");
+        }
+
+        function exportToPDF(tableID, reportTitle) {
+            const { jsPDF } = window.jspdf;
+            var doc = new jsPDF();
+            
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(15);
+            doc.text(reportTitle, 14, 15);
+            
+            doc.setFontSize(9);
+            doc.setFont("Helvetica", "normal");
+            doc.setTextColor(100);
+            doc.text("Filtered Report - Developer: Vikky Sahare (MCA Sem IV)", 14, 21);
+            
+            // AutoTable handles automatic formatting while skipping rows hidden by CSS filters
+            doc.autoTable({
+                html: '#' + tableID,
+                startY: 26,
+                theme: 'striped',
+                headStyles: { fillColor: [0, 123, 255] },
+                styles: { fontSize: 10, cellPadding: 3 }
+            });
+            
+            doc.save(reportTitle.replace(/\s+/g, '_') + '.pdf');
+        }
+    </script>
+</body>
+</html>

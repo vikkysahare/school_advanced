@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - Student Management System{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-check-circle-fill"></i> Attendance Management</h2>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-plus-circle-fill"></i> Mark Attendance
+    </div>
+    <div class="card-body">
+        <form action="/attendance/add" method="post">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="student_id" class="form-label">Select Student *</label>
+                    <select class="form-control" id="student_id" name="student_id" required>
+                        <option value="">-- Choose a Student --</option>
+                        {% for student in students %}
+                        <option value="{{ student.Student_ID }}">{{ student.Student_Name }} (Roll: {{ student.Roll_Number }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="date" class="form-label">Date *</label>
+                    <input type="date" class="form-control" id="date" name="date" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Status *</label>
+                    <select class="form-control" id="status" name="status" required>
+                        <option value="">-- Select Status --</option>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Leave">Leave</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check2-circle"></i> Mark Attendance
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-calendar-check"></i> Attendance Records (Total: {{ records|length }})
+    </div>
+    <div class="card-body table-responsive">
+        {% if records %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-hash"></i> ID</th>
+                    <th><i class="bi bi-person"></i> Student Name</th>
+                    <th><i class="bi bi-calendar"></i> Date</th>
+                    <th><i class="bi bi-circle-fill"></i> Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><strong>{{ record.Attendance_ID }}</strong></td>
+                    <td>{{ record.Student_Name }}</td>
+                    <td>{{ record.Date }}</td>
+                    <td>
+                        {% if record.Status == 'Present' %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Present</span>
+                        {% elif record.Status == 'Absent' %}
+                            <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Absent</span>
+                        {% else %}
+                            <span class="badge bg-warning"><i class="bi bi-dash-circle"></i> Leave</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No attendance records yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 20px; }
+        .nav { background-color: #343a40; padding: 15px; border-radius: 5px; text-align: center; margin-bottom: 20px; }
+        .nav a { color: white; text-decoration: none; margin: 0 15px; font-weight: bold; }
+        .form-box, .table-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        select, input { padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 9px 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        th { background-color: #17a2b8; color: white; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="/dashboard">Back to Dashboard</a></div>
+    <a href="/reports">Reports Module</a>
+    
+    <div class="form-box">
+        <h3>Mark Student Attendance</h3>
+        <form action="/attendance/add" method="post">
+            <select name="student_id" required>
+                <option value="">Select Student</option>
+                {% for s in students %}
+                <option value="{{ s.Student_ID }}">{{ s.Student_Name }} (Roll: {{ s.Roll_Number }})</option>
+                {% endfor %}
+            </select>
+            <input type="date" name="date" required>
+            <select name="status" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+            </select>
+            <button type="submit">Submit Attendance</button>
+        </form>
+    </div>
+
+    <div class="table-box">
+        <h3>Attendance Logs</h3>
+        <table>
+            <tr><th>Attendance ID</th><th>Student Name</th><th>Date</th><th>Status</th></tr>
+            {% for r in records %}
+            <tr><td>{{ r.Attendance_ID }}</td><td>{{ r.Student_Name }}</td><td>{{ r.Date }}</td><td>{{ r.Status }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

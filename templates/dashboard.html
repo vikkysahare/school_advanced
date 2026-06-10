@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1><i class="bi bi-house-fill"></i> Welcome to Dashboard</h1>
+    <p>Chandigarh University Student Management System</p>
+    <small class="text-white-50">Developer: Vikky Sahare (MCA 4th Semester)</small>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people-fill" style="font-size: 3rem; color: #3498db;"></i>
+                <h5 class="card-title mt-3">Student Management</h5>
+                <p class="card-text">Manage student records, add, update, and delete student information</p>
+                <a href="/student" class="btn btn-primary">Go to Students</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: #27ae60;"></i>
+                <h5 class="card-title mt-3">Attendance Tracking</h5>
+                <p class="card-text">Track student attendance and generate attendance reports</p>
+                <a href="/attendance" class="btn btn-primary">Go to Attendance</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-file-earmark-text-fill" style="font-size: 3rem; color: #e74c3c;"></i>
+                <h5 class="card-title mt-3">Marks Management</h5>
+                <p class="card-text">Record and manage student marks and academic performance</p>
+                <a href="/marks" class="btn btn-primary">Go to Marks</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-wallet2" style="font-size: 3rem; color: #f39c12;"></i>
+                <h5 class="card-title mt-3">Fees Management</h5>
+                <p class="card-text">Manage student fee payments and payment status</p>
+                <a href="/fees" class="btn btn-primary">Go to Fees</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-graph-up-arrow" style="font-size: 3rem; color: #9b59b6;"></i>
+                <h5 class="card-title mt-3">Comprehensive Reports</h5>
+                <p class="card-text">View detailed analytics and reports for all modules</p>
+                <a href="/reports" class="btn btn-primary">Go to Reports</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

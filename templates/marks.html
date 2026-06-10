@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Marks - Student Management System{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-file-earmark-text-fill"></i> Marks Management</h2>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-pencil-square"></i> Add Marks Entry
+    </div>
+    <div class="card-body">
+        <form action="/marks/add" method="post">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="student_id" class="form-label">Select Student *</label>
+                    <select class="form-control" id="student_id" name="student_id" required>
+                        <option value="">-- Choose a Student --</option>
+                        {% for student in students %}
+                        <option value="{{ student.Student_ID }}">{{ student.Student_Name }} (Roll: {{ student.Roll_Number }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="subject" class="form-label">Subject *</label>
+                    <input type="text" class="form-control" id="subject" name="subject" placeholder="e.g., Mathematics" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="marks" class="form-label">Marks *</label>
+                    <input type="number" class="form-control" id="marks" name="marks" placeholder="0-100" min="0" max="100" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-save"></i> Save Marks
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-graph-up"></i> Marks Records (Total: {{ records|length }})
+    </div>
+    <div class="card-body table-responsive">
+        {% if records %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-hash"></i> ID</th>
+                    <th><i class="bi bi-person"></i> Student Name</th>
+                    <th><i class="bi bi-book"></i> Subject</th>
+                    <th><i class="bi bi-star-fill"></i> Marks</th>
+                    <th><i class="bi bi-percent"></i> Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><strong>{{ record.Marks_ID }}</strong></td>
+                    <td>{{ record.Student_Name }}</td>
+                    <td>{{ record.Subject }}</td>
+                    <td>
+                        <strong>{{ record.Marks }}/100</strong>
+                        <div class="progress mt-2" style="height: 8px;">
+                            {% if record.Marks >= 80 %}
+                                <div class="progress-bar bg-success" style="width: {{ record.Marks }}%"></div>
+                            {% elif record.Marks >= 60 %}
+                                <div class="progress-bar bg-info" style="width: {{ record.Marks }}%"></div>
+                            {% elif record.Marks >= 40 %}
+                                <div class="progress-bar bg-warning" style="width: {{ record.Marks }}%"></div>
+                            {% else %}
+                                <div class="progress-bar bg-danger" style="width: {{ record.Marks }}%"></div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if record.Marks >= 80 %}
+                            <span class="badge bg-success">A+</span>
+                        {% elif record.Marks >= 70 %}
+                            <span class="badge bg-success">A</span>
+                        {% elif record.Marks >= 60 %}
+                            <span class="badge bg-info">B</span>
+                        {% elif record.Marks >= 50 %}
+                            <span class="badge bg-warning">C</span>
+                        {% else %}
+                            <span class="badge bg-danger">F</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No marks records yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 20px; }
+        .nav { background-color: #343a40; padding: 15px; border-radius: 5px; text-align: center; margin-bottom: 20px; }
+        .nav a { color: white; text-decoration: none; margin: 0 15px; font-weight: bold; }
+        .form-box, .table-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        select, input { padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 9px 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        th { background-color: #6f42c1; color: white; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="/dashboard">Back to Dashboard</a></div>
+    <a href="/reports">Reports Module</a>
+    
+    <div class="form-box">
+        <h3>Enter Examination Marks</h3>
+        <form action="/marks/add" method="post">
+            <select name="student_id" required>
+                <option value="">Select Student</option>
+                {% for s in students %}
+                <option value="{{ s.Student_ID }}">{{ s.Student_Name }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="subject" placeholder="Subject Name" required>
+            <input type="number" name="marks" placeholder="Marks Obtained" max="100" required>
+            <button type="submit">Save Report</button>
+        </form>
+    </div>
+
+    <div class="table-box">
+        <h3>Academic Performance Registry</h3>
+        <table>
+            <tr><th>Record ID</th><th>Student Name</th><th>Subject</th><th>Marks</th></tr>
+            {% for r in records %}
+            <tr><td>{{ r.Marks_ID }}</td><td>{{ r.Student_Name }}</td><td>{{ r.Subject }}</td><td>{{ r.Marks }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

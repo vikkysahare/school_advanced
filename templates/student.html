@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Student Management - Student Management System{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-people-fill"></i> Student Management</h2>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-person-plus-fill"></i> Add New Student Record
+    </div>
+    <div class="card-body">
+        <form action="/student/add" method="post">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">Student Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter full name" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="roll" class="form-label">Roll Number *</label>
+                    <input type="number" class="form-control" id="roll" name="roll" placeholder="Enter roll number" required>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="address" class="form-label">Address *</label>
+                    <input type="text" class="form-control" id="address" name="address" placeholder="Enter address" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="contact" class="form-label">Contact Number *</label>
+                    <input type="text" class="form-control" id="contact" name="contact" placeholder="Enter contact number" required>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="course" class="form-label">Course *</label>
+                    <input type="text" class="form-control" id="course" name="course" placeholder="e.g., MCA" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> Save Student
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-list-ul"></i> Registered Student Records (Total: {{ students|length }})
+    </div>
+    <div class="card-body table-responsive">
+        {% if students %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-hash"></i> ID</th>
+                    <th><i class="bi bi-person"></i> Name</th>
+                    <th><i class="bi bi-bookmark"></i> Roll No</th>
+                    <th><i class="bi bi-geo-alt"></i> Address</th>
+                    <th><i class="bi bi-telephone"></i> Contact</th>
+                    <th><i class="bi bi-book"></i> Course</th>
+                    <th><i class="bi bi-gear"></i> Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td><strong>{{ s.Student_ID }}</strong></td>
+                    <td>{{ s.Student_Name }}</td>
+                    <td>{{ s.Roll_Number }}</td>
+                    <td>{{ s.Address }}</td>
+                    <td>{{ s.Contact_Number }}</td>
+                    <td><span class="badge bg-info">{{ s.Course }}</span></td>
+                    <td>
+                        <a href="/student/delete/{{ s.Student_ID }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No students registered yet. Add one using the form above.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
